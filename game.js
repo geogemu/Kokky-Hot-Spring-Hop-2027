@@ -65,6 +65,10 @@ const bestEl = document.getElementById("best");
 const playerIdLabel = document.getElementById("playerIdLabel");
 const changePlayerBtn = document.getElementById("changePlayerBtn");
 
+const ALT_LABELS = { A: "α (ALT)", B: "β (ALT)" };
+const displayPlayerId = id =>
+  id.replace(/-([AB]) \(ALT\)$/, (_, letter) => `-${ALT_LABELS[letter]}`);
+
 // restore player label on reload
 const savedPlayer = localStorage.getItem("playerId");
 if (savedPlayer) {
@@ -83,10 +87,6 @@ const TEAM_IDS = {
   Guest: ["0"],
   Dev: ["G", "S", "J"]
 };
-
-const ALT_LABELS = { A: "α (ALT)", B: "β (ALT)" };
-const displayPlayerId = id =>
-  id.replace(/-([AB]) \(ALT\)$/, (_, letter) => `-${ALT_LABELS[letter]}`);
 
 /* =====================================================
    GAME STATE
