@@ -1,0 +1,234 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden; /* NO SCROLL */
+}
+
+body {
+  background: #02040b;
+  font-family: "Handjet", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Canvas scales visually but keeps internal resolution */
+#game {
+  display: block;
+  width: 100%;
+  max-width: 480px;     /* desktop cap */
+  aspect-ratio: 2 / 3;  /* portrait game */
+  touch-action: manipulation;
+  position: relative;
+  z-index: 1; 
+  flex-shrink: 0;
+}
+
+/* =====================
+   PLAYER OVERLAY
+===================== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.playerBox {
+  width: 90%;
+  max-width: 420px;
+  background: #121428;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+  color: #f4f4ff;
+  text-align: center;
+}
+
+.playerBox h2 {
+  margin: 0 0 12px;
+  font-size: 1.4rem;
+  font-weight: 400;
+}
+
+/* Team grid */
+.teamGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.teamBtn {
+  border: none;
+  border-radius: 12px;
+  padding: 10px 6px;
+  font-family: "Handjet", sans-serif;
+  font-size: 1rem;
+  cursor: pointer;
+  background: #2a2c4a;
+  color: #fff;
+}
+
+.teamBtn.selected {
+  outline: 3px solid #ff6b8b;
+}
+
+/* Color hints */
+.teamBtn.white { background: #e8e8f0; color: #111; }
+.teamBtn.red   { background: #ff6b6b; }
+.teamBtn.green { background: #5fcf9b; color:#0c2b1e; }
+.teamBtn.blue  { background: #5aa8ff; }
+
+.teamBtn.guest { background: #3b3f66; }
+.teamBtn.admin { background: #2d2f4f; }
+
+/* ID section */
+.sectionTitle {
+  margin: 10px 0 6px;
+  font-size: 1rem;
+  opacity: 0.85;
+}
+
+#idList {
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+#idList button {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 8px;
+  border-radius: 10px;
+  border: none;
+  background: #1c1f3a;
+  color: #fff;
+  font-family: "Handjet", sans-serif;
+  cursor: pointer;
+}
+
+#idList button.selected {
+  background: #ff6b8b;
+  color: #150818;
+}
+
+/* Preview */
+#playerPreview {
+  margin-top: 8px;
+  font-size: 1.1rem;
+}
+
+/* Play button */
+.playBtn {
+  margin-top: 12px;
+  width: 100%;
+  padding: 12px;
+  font-size: 1.2rem;
+  border-radius: 14px;
+  border: none;
+  background: #ff6b8b;
+  color: #150818;
+  font-family: "Handjet", sans-serif;
+  cursor: pointer;
+}
+
+.hidden { display: none; }
+
+/* ===== TOP UI ===== */
+#topBar {
+  width: 100%;
+  max-width: 480px;
+  padding: 4px 8px 2px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#scoreboardLink,
+#changePlayerBtn {
+  text-decoration: none;
+  border: none;
+  border-radius: 10px;
+  font-family: "Handjet", sans-serif;
+  font-size: 0.9rem;
+  padding: 6px 10px;
+  min-height: 32px;
+  min-width: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+#scoreboardLink {
+  background: #ffffff;
+  color: #050814;
+}
+
+#changePlayerBtn {
+  background: #ff6b8b;
+  color: #150818;
+  cursor: pointer;
+}
+
+#playerBox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+#playerIdLabel {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #ffffff;
+  white-space: nowrap;
+  min-width: 90px;
+  text-align: right;
+}
+
+#scoreRow {
+  width: 100%;
+  max-width: 480px;
+  padding: 0 8px 4px;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  position: relative;
+  z-index: 10;
+}
+
+#scoreRow {
+  font-size: 1.2rem;
+  color: #ffffff;
+  text-align: center;
+}
+
+#scoreValue,
+#bestValue {
+  color: #ffd966; /* warm gold */
+  text-shadow:
+    0 0 6px rgba(255, 217, 102, 0.8),
+    0 0 12px rgba(255, 217, 102, 0.4);
+  font-weight: 700;
+}
+
+#titleLogo {
+  display: block;
+  margin: 12px auto 6px auto;
+  max-width: 95%;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 10px rgba(200,220,255,0.6));
+}
+
+.teamBtn.dev {
+  background: #6141ac;
+  color: #ffffff;
+}
