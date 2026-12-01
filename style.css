@@ -79,7 +79,7 @@ body {
 }
 
 /* Color hints */
-.teamBtn.white { background: #e8e8f0; color: #111; }
+.teamBtn.yellow { background: #ffd966; color: #1a1400; }
 .teamBtn.red   { background: #ff6b6b; }
 .teamBtn.green { background: #5fcf9b; color:#0c2b1e; }
 .teamBtn.blue  { background: #5aa8ff; }
