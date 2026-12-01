@@ -68,7 +68,7 @@ const changePlayerBtn = document.getElementById("changePlayerBtn");
 // restore player label on reload
 const savedPlayer = localStorage.getItem("playerId");
 if (savedPlayer) {
-  playerIdLabel.textContent = "Player: " + savedPlayer;
+  playerIdLabel.textContent = "Player: " + displayPlayerId(savedPlayer);
 }
 
 let selectedTeam = null;
@@ -76,13 +76,17 @@ let selectedId = null;
 let hasPlayer = false;
 
 const TEAM_IDS = {
-  W: ["5","8","9","18","19","22","28","29","30","34","A","B"],
-  R: ["1","4","6","7","11","13","20","21","27","31","40","A","B"],
-  G: ["10","12","14","23","24","26","35","36","37","39","A","B"],
-  B: ["2","3","15","16","17","25","32","33","38","41","A","B"],
+  R: ["4", "6", "10", "21", "25", "28", "30", "34", "35", "38", "A", "B"],
+  G: ["2", "13", "14", "15", "18", "20", "24", "26", "31", "37", "A", "B"],
+  Y: ["3", "5", "7", "8", "9", "19", "22", "32", "39", "40", "A", "B"],
+  B: ["1", "11", "12", "16", "17", "23", "27", "29", "33", "36", "A", "B"],
   Guest: ["0"],
-  Dev: ["G","S","J"]
+  Dev: ["G", "S", "J"]
 };
+
+const ALT_LABELS = { A: "α (ALT)", B: "β (ALT)" };
+const displayPlayerId = id =>
+  id.replace(/-([AB]) \(ALT\)$/, (_, letter) => `-${ALT_LABELS[letter]}`);
 
 /* =====================================================
    GAME STATE
@@ -113,7 +117,7 @@ let deathFade = 0;
 /* ===== PLAYER SETTER ===== */
 function setPlayer(playerId) {
   localStorage.setItem("playerId", playerId);
-  playerIdLabel.textContent = "Player: " + playerId;
+  playerIdLabel.textContent = "Player: " + displayPlayerId(playerId);
 
 // load best score
   const savedBoard = JSON.parse(localStorage.getItem("scoreboard") || "[]");
@@ -192,7 +196,7 @@ teamButtons.forEach(btn => {
 
       // label rules
       if (selectedTeam === "Guest") b.textContent = "Guest";
-      else if (id === "A" || id === "B") b.textContent = `${id} (ALT)`;
+      else if (id === "A" || id === "B") b.textContent = ALT_LABELS[id];
       else b.textContent = id;
 
       b.addEventListener("click", () => {
@@ -203,7 +207,7 @@ teamButtons.forEach(btn => {
         if (selectedTeam === "Guest") {
   preview.textContent = "Guest";
 } else if (id === "A" || id === "B") {
-  preview.textContent = `${selectedTeam}-${id} (ALT)`;
+  preview.textContent = `${selectedTeam}-${ALT_LABELS[id]}`;
 } else {
   preview.textContent = `${selectedTeam}-${id}`;
 }
