@@ -3,12 +3,12 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/12.8.0/firebase
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBRYJTS1QLa9JZgZ-hl9XAtY06-reXoZTQ",
-  authDomain: "kokky-hot-spring-hop.firebaseapp.com",
-  projectId: "kokky-hot-spring-hop",
-  storageBucket: "kokky-hot-spring-hop.firebasestorage.app",
-  messagingSenderId: "526923945723",
-  appId: "1:526923945723:web:d4aa57c2628cf6a7ad425e"
+  apiKey: "AIzaSyCsMsImlcADEKuJF6gE4rMVgfw4vqf9eJM",
+  authDomain: "kokky-hot-spring-hop-2027.firebaseapp.com",
+  projectId: "kokky-hot-spring-hop-2027",
+  storageBucket: "kokky-hot-spring-hop-2027.firebasestorage.app",
+  messagingSenderId: "461477344871",
+  appId: "1:461477344871:web:e2f7be7f90f1e54f1c06c2"
 };
 
 // initialize Firebase
