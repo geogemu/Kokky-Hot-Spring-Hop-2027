@@ -191,7 +191,12 @@ function getRankForScore(score) {
   }
   return best;
 }
+  
+const ALT_LABELS = { A: "α (ALT)", B: "β (ALT)" };
 
+function displayPlayerId(id) {
+  return id.replace(/-([AB]) \(ALT\)$/, (_, letter) => `-${ALT_LABELS[letter]}`);
+}
   function getPlayerColor(playerId) {
   if (!playerId) return "#ffffff";
 
@@ -205,7 +210,7 @@ if (playerId.startsWith("Dev")) {
   const team = playerId[0];
 
   switch (team) {
-    case "W": return "#f5f5f5";     // soft white
+    case "Y": return "#ffd966";     // yellow
     case "R": return "#ff6b6b";     // warm red
     case "G": return "#5fd38d";     // readable green
     case "B": return "#6fa8ff";     // brighter blue for contrast
@@ -291,7 +296,7 @@ list.forEach((entry, i) => {
       color: ${playerColor};
       font-weight: 600;
     ">
-      ${entry.id}
+      ${displayPlayerId(entry.id)}
     </td>
 
     <td>${entry.score}</td>
