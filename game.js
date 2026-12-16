@@ -661,13 +661,6 @@ const bestValue = document.getElementById("bestValue");
 let displayedScore;
 let displayedBest;
 
-let lastFrameTime = 0;
-let fps = 0;
-let frameCount = 0;
-let fpsTimer = 0;
-let worstFrame = 0;
-let displayedWorst = 0;
-
 /* =====================================================
    TIME-BASED GAME ENGINE
 ===================================================== */
@@ -810,24 +803,6 @@ function stepGame(dt, W, H) {
 }
 
 function loop(now = performance.now()) {
-  if (lastFrameTime) {
-    const delta = now - lastFrameTime;
-
-    worstFrame = Math.max(worstFrame, delta);
-
-    frameCount++;
-
-    if (now - fpsTimer >= 500) {
-      fps = Math.round(frameCount * 1000 / (now - fpsTimer));
-      displayedWorst = Math.round(worstFrame);
-
-      frameCount = 0;
-      worstFrame = 0;
-      fpsTimer = now;
-    }
-  }
-
-  lastFrameTime = now;
   
   // Update UI only when scores change
   if (score !== displayedScore) {
@@ -973,26 +948,6 @@ drawBanner();
     ctx.fillRect(0, 0, gameWidth(), gameHeight());
     ctx.restore();
   }
-
-  // Temporary performance monitor
-  ctx.save();
-
-  ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
-  ctx.fillRect(5, 5, 175, 134);
-
-  ctx.fillStyle = "#00ff88";
-  ctx.font = "14px monospace";
-  ctx.textAlign = "left";
-
-  ctx.fillText("FPS: " + fps, 10, 20);
-  ctx.fillText("Max: " + displayedWorst + "ms", 10, 38);
-  ctx.fillText("Obstacles: " + obstacles.length, 10, 56);
-  ctx.fillText("Stars: " + stars.length, 10, 74);
-  ctx.fillText("Snow: " + snow.length, 10, 92);
-  ctx.fillText("Shooting: " + shootingStars.length, 10, 110);
-  ctx.fillText("Hop Steam: " + hopSteam.length, 10, 128);
-
-  ctx.restore();
 
   requestAnimationFrame(loop);
 }
