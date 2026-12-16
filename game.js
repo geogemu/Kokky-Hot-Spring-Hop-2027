@@ -241,11 +241,9 @@ playBtn.addEventListener("click", () => {
     pid = `${selectedTeam}-${selectedId}`;
   }
 
-  setPlayer(pid);      // ✅ ONLY place that saves + updates label
+  setPlayer(pid);
+  resetGame();
   hasPlayer = true;
-
-  player.vy = 0;
-  player.y = 200;
 
   overlay.classList.add("hidden");
 
@@ -341,24 +339,34 @@ initBackground();
 /* =====================================================
    INPUT
 ===================================================== */
-function doJump() {
+const STEP_MS = 1000 / 60;
+let physicsTime = null;
+let pendingJump = null;
+
+document.addEventListener("visibilitychange", () => {
+  physicsTime = null;
+  pendingJump = null;
+});
+
+function doJump(at = performance.now()) {
+
   // must pick player first
   if (!hasPlayer) return;
 
-  // first jump starts the game
+  if (gameOver) resetGame();
+
   if (!started) {
     started = true;
     spawnX = gameWidth() + OB_W + 40;
+    physicsTime = null;
   }
 
-  // restart after game over
-  if (gameOver) {
-    resetGame();
-    started = true;
-    spawnX = gameWidth() + OB_W + 40;
-  }
+  pendingJump = at;
+}
 
+function applyJump() {
   player.vy = JUMP;
+  pendingJump = null;
 
   // hop steam near foot
   hopSteam.push({
@@ -374,7 +382,7 @@ squashSpeed = 0;
 }
 
 window.addEventListener("keydown", e => {
-  if (e.code === "Space") doJump();
+  if (e.code === "Space") doJump(e.timeStamp);
 });
 
 // Unified mobile and desktop input
@@ -382,26 +390,39 @@ canvas.addEventListener("pointerdown", e => {
   if (!e.isPrimary) return;
   if (e.button !== 0) return;
 
-  doJump();
+  doJump(e.timeStamp);
 }, { passive: true });
 
 /* =====================================================
    HELPERS
 ===================================================== */
 function resetGame() {
+  // Reset gameplay timing
+  physicsTime = null;
+  pendingJump = null;
+
+  // Reset player
   player.y = 200;
   player.vy = 0;
+
+  // Reset game state
   obstacles = [];
+  spawnX = 0;
   score = 0;
   started = false;
   gameOver = false;
-SPEED = 2.5;
-lastSpeedLevel = 0;
-deathFade = 0;
 
-   lastRankShown = null;
+  // Reset difficulty
+  SPEED = 2.5;
+  lastSpeedLevel = 0;
 
-     // ✨ NEW SKY EVERY GAME
+  // Reset visual effects
+  deathFade = 0;
+  lastRankShown = null;
+  banner = null;
+  hopSteam.length = 0;
+
+  // New sky every game
   initBackground();
 }
 
@@ -647,6 +668,145 @@ let fpsTimer = 0;
 let worstFrame = 0;
 let displayedWorst = 0;
 
+/* =====================================================
+   TIME-BASED GAME ENGINE
+===================================================== */
+
+function advanceGame(now, W, H) {
+  if (!started || gameOver) return;
+
+  const elapsed = physicsTime === null
+    ? STEP_MS
+    : now - physicsTime;
+
+  if (elapsed <= 0) return;
+
+  physicsTime = now;
+
+  // Prevent excessive movement after long interruptions
+  const duration = elapsed > 150
+    ? STEP_MS
+    : Math.min(elapsed, 3 * STEP_MS);
+
+  let cursor = now - duration;
+
+  // Synchronize jumps with input timing
+  const jumpAt = pendingJump === null
+    ? Infinity
+    : Math.min(now, pendingJump);
+
+  // Divide delayed frames into smaller physics updates
+  while (now - cursor > 0.00001 && !gameOver) {
+    const end = Math.min(now, cursor + STEP_MS);
+
+    if (pendingJump !== null && jumpAt <= end + 0.00001) {
+      applyJump();
+    }
+
+    const fraction = (end - cursor) / STEP_MS;
+
+    stepGame(
+      Math.abs(fraction - 1) < 0.00001 ? 1 : fraction,
+      W,
+      H
+    );
+
+    cursor = end;
+  }
+}
+
+
+/* =====================================================
+   GAME OVER
+===================================================== */
+
+function finishRun() {
+  if (gameOver) return;
+
+  gameOver = true;
+  pendingJump = null;
+
+  const bestEver = saveScore();
+  saveBestOnline(bestEver);
+}
+
+
+/* =====================================================
+   PHYSICS + OBSTACLES + COLLISION
+===================================================== */
+
+function stepGame(dt, W, H) {
+
+  // Player physics
+  player.y += player.vy * dt
+    + GRAVITY * dt * (dt + 1) / 2;
+
+  player.vy += GRAVITY * dt;
+
+  // Time-based bamboo movement
+  const distance = SPEED * dt;
+
+  // Spawn obstacles
+  while (spawnX <= W + OB_W + 40) {
+    spawnObstacle();
+  }
+
+  spawnX -= distance;
+
+  // Player hitbox
+  const left = player.x + 6;
+  const right = player.x + player.w - 6;
+  const top = player.y + 6;
+  const bottom = player.y + player.h - 6;
+
+  // Floor and ceiling collision
+  let hit = player.y < 0 || player.y + player.h > H;
+
+  for (const obs of obstacles) {
+
+    // Move bamboo
+    obs.x -= distance;
+
+    // Scoring
+    if (!obs.passed && obs.x + OB_W < player.x) {
+      obs.passed = true;
+      score++;
+
+      checkRankUnlock();
+
+      // Increase speed every 50 points
+      const level = Math.floor(score / 50);
+
+      if (level > lastSpeedLevel) {
+        SPEED = Math.min(2.5 + level * 0.1, 3.5);
+        lastSpeedLevel = level;
+      }
+
+      bestScore = Math.max(bestScore, score);
+    }
+
+    // Bamboo collision
+    if (
+      left < obs.x + OB_W &&
+      right > obs.x &&
+      (top < obs.gapY || bottom > obs.gapY + GAP)
+    ) {
+      hit = true;
+    }
+  }
+
+  // Remove off-screen obstacles
+  while (
+    obstacles.length &&
+    obstacles[0].x <= -OB_W - 100
+  ) {
+    obstacles.shift();
+  }
+
+  // Trigger game over once
+  if (hit) finishRun();
+}
+
 function loop(now = performance.now()) {
   if (lastFrameTime) {
     const delta = now - lastFrameTime;
@@ -748,99 +908,17 @@ if (!gameOver) {
   steamX -= 0.15;
   if (steamX <= -tileW) steamX += tileW;
 }
-  
-  // ================= PHYSICS =================
-  if (hasPlayer && !gameOver) {
-    player.vy += GRAVITY;
-    player.y += player.vy;
-  }
 
-  // ================= OBSTACLES =================
-  const frameSpeed = SPEED;
+    // ================= GAME SIMULATION =================
+  advanceGame(now, W, H);
 
-  if (started && !gameOver) {
-    while (spawnX <= W + OB_W + 40) {
-      spawnObstacle();
-    }
-
-    spawnX -= frameSpeed;
-  }
-
-    // Calculate player hitbox once per frame
-  const hitBox = {
-    x: player.x + 6,
-    y: player.y + 6,
-    w: player.w - 12,
-    h: player.h - 12
-  };
-  
+  // ================= DRAW OBSTACLES =================
   for (const obs of obstacles) {
-    if (!gameOver) obs.x -= frameSpeed;
-
-    // Only draw visible obstacles
     if (obs.x < W && obs.x + OB_W > 0) {
       drawObstacle(obs);
     }
-
-    // scoring
-if (!obs.passed && obs.x + OB_W < player.x) {
-  obs.passed = true;
-  score++;
-  checkRankUnlock();
-
-  // speed increase every 50 points, cap at 3.5
-  const speedLevel = Math.floor(score / 50);
-
-  if (speedLevel > lastSpeedLevel && SPEED < 3.5) {
-    SPEED = Math.min(2.5 + speedLevel * 0.1, 3.5);
-    lastSpeedLevel = speedLevel;
   }
-
-  if (score > bestScore) {
-    bestScore = score;
-  }
-}
-
-    // collision
-
-    const inX =
-      hitBox.x < obs.x + OB_W &&
-      hitBox.x + hitBox.w > obs.x;
-
-    if (!gameOver && inX) {
-      const hitsTop = hitBox.y < obs.gapY;
-      const hitsBottom =
-        hitBox.y + hitBox.h > obs.gapY + GAP;
-
-      if (hitsTop || hitsBottom) {
-if (!gameOver) {
-  gameOver = true;
-  const bestEver = saveScore();
-  saveBestOnline(bestEver);
-}
-
-      }
-    }
-  }
-
-  // Remove obstacles that are far off-screen
-  while (obstacles.length && obstacles[0].x <= -OB_W - 100) {
-    obstacles.shift();
-  }
-
-  // ================= FLOOR / CEILING =================
-  if (!gameOver && hasPlayer) {
-    if (player.y < 0 || player.y + player.h > H) {
-if (!gameOver) {
-  gameOver = true;
-  const bestEver = saveScore();
-  saveBestOnline(bestEver);
-}
-
-
-    }
-  }
-
+  
    // death fade
 if (gameOver && deathFade < 0.5) {
   deathFade += 0.01;
