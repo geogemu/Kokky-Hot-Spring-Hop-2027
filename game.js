@@ -40,6 +40,8 @@ let stars = [];
 let snow = [];
 let shootingStars = [];
 
+let skyCache = null;
+
 const player = {
   x: 80,
   y: 200,
@@ -292,6 +294,9 @@ function initBackground() {
   const W = gameWidth();
   const H = gameHeight();
 
+  // Rebuild cached sky on resize or restart
+  skyCache = null;
+
 // twinkling stars (visible but calm)
 stars = Array.from({ length: 35 }, () => ({
   x: Math.random() * W,
@@ -428,7 +433,7 @@ function clamp(v, a, b) {
 /* =====================================================
    DRAW: SKY + MOON (your code)
 ===================================================== */
-function drawSkyAndMoon() {
+function drawStaticSky(ctx) {
   const W = gameWidth();
   const H = gameHeight();
 
@@ -472,31 +477,52 @@ ctx.globalAlpha = 1;
   ctx.arc(moonX-8, moonY-6, 6, 0, Math.PI*2);
   ctx.arc(moonX+5, moonY+4, 4, 0, Math.PI*2);
   ctx.arc(moonX+10, moonY-10, 3, 0, Math.PI*2);
+
   ctx.fill();
   ctx.restore();
+}
 
-  // soft snow
-for (const f of snow) {
+function drawSkyAndMoon() {
+  const W = gameWidth();
+  const H = gameHeight();
+
+  // Generate static sky only when needed
+  if (!skyCache) {
+    skyCache = document.createElement("canvas");
+    skyCache.width = canvas.width;
+    skyCache.height = canvas.height;
+
+    const skyCtx = skyCache.getContext("2d");
+    skyCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    drawStaticSky(skyCtx);
+  }
+
+  // Draw cached background
+  ctx.drawImage(skyCache, 0, 0, W, H);
+
+  // Soft snow
   ctx.save();
-
-  ctx.globalAlpha = f.alpha;
   ctx.fillStyle = "#ffffff";
   ctx.shadowBlur = 0;
 
-  ctx.beginPath();
-  ctx.ellipse(
-    f.x,
-    f.y,
-    f.r,
-    f.r * 0.7,   // slightly oval = snowflake feel
-    0,
-    0,
-    Math.PI * 2
-  );
-  ctx.fill();
+  for (const f of snow) {
+    ctx.globalAlpha = f.alpha;
+
+    ctx.beginPath();
+    ctx.ellipse(
+      f.x,
+      f.y,
+      f.r,
+      f.r * 0.7,
+      0,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+  }
 
   ctx.restore();
-}
 }
 
 /* =====================================================
@@ -601,10 +627,23 @@ function createBannerSparkles(count = 12) {
 /* =====================================================
    MAIN LOOP
 ===================================================== */
+const scoreValue = document.getElementById("scoreValue");
+const bestValue = document.getElementById("bestValue");
+
+let displayedScore;
+let displayedBest;
+
 function loop() {
-   // ===== ALWAYS UPDATE TOP UI =====
-document.getElementById("scoreValue").textContent = score;
-document.getElementById("bestValue").textContent = bestScore;
+  // Update UI only when scores change
+  if (score !== displayedScore) {
+    scoreValue.textContent = score;
+    displayedScore = score;
+  }
+
+  if (bestScore !== displayedBest) {
+    bestValue.textContent = bestScore;
+    displayedBest = bestScore;
+  }
 
   // Stop game simulation until player is chosen
   if (!hasPlayer) {
@@ -684,19 +723,31 @@ if (!gameOver) {
   }
 
   // ================= OBSTACLES =================
+  const frameSpeed = SPEED;
+
   if (started && !gameOver) {
-    if (
-      obstacles.length === 0 ||
-      spawnX - obstacles[obstacles.length - 1].x >= SPAWN_DISTANCE
-    ) {
+    while (spawnX <= W + OB_W + 40) {
       spawnObstacle();
     }
+
+    spawnX -= frameSpeed;
   }
 
+    // Calculate player hitbox once per frame
+  const hitBox = {
+    x: player.x + 6,
+    y: player.y + 6,
+    w: player.w - 12,
+    h: player.h - 12
+  };
+  
   for (const obs of obstacles) {
-    if (!gameOver) obs.x -= SPEED;
+    if (!gameOver) obs.x -= frameSpeed;
 
-    drawObstacle(obs);
+    // Only draw visible obstacles
+    if (obs.x < W && obs.x + OB_W > 0) {
+      drawObstacle(obs);
+    }
 
     // scoring
 if (!obs.passed && obs.x + OB_W < player.x) {
@@ -718,12 +769,6 @@ if (!obs.passed && obs.x + OB_W < player.x) {
 }
 
     // collision
-    const hitBox = {
-      x: player.x + 6,
-      y: player.y + 6,
-      w: player.w - 12,
-      h: player.h - 12
-    };
 
     const inX =
       hitBox.x < obs.x + OB_W &&
@@ -745,8 +790,10 @@ if (!gameOver) {
     }
   }
 
-  // remove obstacles that are far off-screen (prevents lag)
-obstacles = obstacles.filter(o => o.x > -OB_W - 100);
+  // Remove obstacles that are far off-screen
+  while (obstacles.length && obstacles[0].x <= -OB_W - 100) {
+    obstacles.shift();
+  }
 
   // ================= FLOOR / CEILING =================
   if (!gameOver && hasPlayer) {
