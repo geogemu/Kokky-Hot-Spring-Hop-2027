@@ -974,13 +974,24 @@ drawBanner();
     ctx.restore();
   }
 
-  // Temporary FPS monitor
+  // Temporary performance monitor
   ctx.save();
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+  ctx.fillRect(5, 5, 175, 134);
+
   ctx.fillStyle = "#00ff88";
   ctx.font = "14px monospace";
   ctx.textAlign = "left";
+
   ctx.fillText("FPS: " + fps, 10, 20);
   ctx.fillText("Max: " + displayedWorst + "ms", 10, 38);
+  ctx.fillText("Obstacles: " + obstacles.length, 10, 56);
+  ctx.fillText("Stars: " + stars.length, 10, 74);
+  ctx.fillText("Snow: " + snow.length, 10, 92);
+  ctx.fillText("Shooting: " + shootingStars.length, 10, 110);
+  ctx.fillText("Hop Steam: " + hopSteam.length, 10, 128);
+
   ctx.restore();
 
   requestAnimationFrame(loop);
