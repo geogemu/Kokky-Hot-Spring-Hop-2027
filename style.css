@@ -263,3 +263,22 @@ body {
     flex-shrink: 0;
   }
 }
+
+/* =====================
+   PLAYER SELECT FONT SIZES
+   Match Starfall
+===================== */
+
+.playerBox h2 {
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.teamBtn,
+.sectionTitle,
+#idList button,
+#playerPreview,
+.playBtn {
+  font-size: 1rem;
+  font-weight: 400;
+}
