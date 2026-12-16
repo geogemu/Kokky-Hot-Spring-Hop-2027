@@ -342,12 +342,10 @@ initBackground();
 const STEP_MS = 1000 / 60;
 let physicsTime = null;
 let pendingJump = null;
-let timeDebt = 0;
 
 document.addEventListener("visibilitychange", () => {
   physicsTime = null;
   pendingJump = null;
-  timeDebt = 0;
 });
 
 function doJump(at = performance.now()) {
@@ -361,7 +359,6 @@ function doJump(at = performance.now()) {
     started = true;
     spawnX = gameWidth() + OB_W + 40;
     physicsTime = null;
-    timeDebt = 0;
   }
 
   pendingJump = at;
@@ -403,7 +400,6 @@ function resetGame() {
   // Reset gameplay timing
   physicsTime = null;
   pendingJump = null;
-  timeDebt = 0;
 
   // Reset player
   player.y = 200;
@@ -687,25 +683,11 @@ function advanceGame(now, W, H) {
 
   physicsTime = now;
 
-  // Smooth out temporary frame-time spikes
-  if (elapsed > 150) {
-    timeDebt = 0;
-  }
-
-  const rawTime = elapsed > 150 ? STEP_MS : elapsed;
-
-  const availableTime = rawTime + timeDebt;
-
-  const duration = Math.min(
-    availableTime,
-    STEP_MS * 1.25
-  );
-
-  timeDebt = Math.min(
-    availableTime - duration,
-    STEP_MS * 3
-  );
-
+  // Prevent excessive movement after long interruptions
+  const duration = elapsed > 150
+    ? STEP_MS
+    : Math.min(elapsed, 3 * STEP_MS);
+  
   let cursor = now - duration;
 
   // Synchronize jumps with input timing
@@ -827,6 +809,106 @@ function stepGame(dt, W, H) {
   if (hit) finishRun();
 }
 
+/* =====================================================
+   TEMPORARY BAMBOO COMPARISON TEST
+===================================================== */
+
+const bambooTest =
+  new URLSearchParams(location.search).get("test") === "bamboo";
+
+let testBamboo = null;
+let testStartTime = null;
+
+function drawBambooTest(now) {
+  const W = gameWidth();
+  const H = gameHeight();
+
+  const bambooWidth = 80;
+  const bambooHeight = 120;
+  const distance = W + bambooWidth;
+  const duration = distance / 150 * 1000;
+
+  if (!testBamboo) {
+    testStartTime = now;
+
+    const rect = canvas.getBoundingClientRect();
+
+    const testLayer = document.createElement("div");
+
+    Object.assign(testLayer.style, {
+      position: "fixed",
+      left: rect.left + "px",
+      top: rect.top + "px",
+      width: rect.width + "px",
+      height: rect.height + "px",
+      overflow: "hidden",
+      pointerEvents: "none",
+      zIndex: "5"
+    });
+
+    document.body.appendChild(testLayer);
+
+    testBamboo = document.createElement("img");
+    testBamboo.src = "bamboo.png";
+
+    Object.assign(testBamboo.style, {
+      position: "absolute",
+      left: "0px",
+      top: H * 0.6 + "px",
+      width: bambooWidth + "px",
+      height: bambooHeight + "px",
+      willChange: "transform",
+      pointerEvents: "none"
+    });
+
+    testLayer.appendChild(testBamboo);
+
+    const animation = testBamboo.animate(
+      [
+        { transform: `translate3d(${W}px, 0, 0)` },
+        { transform: `translate3d(${-bambooWidth}px, 0, 0)` }
+      ],
+      {
+        duration: duration,
+        iterations: Infinity,
+        easing: "linear"
+      }
+    );
+
+    animation.startTime = now;
+  }
+
+  // Background
+  ctx.fillStyle = "#0A1633";
+  ctx.fillRect(0, 0, W, H);
+
+  // Labels
+  ctx.save();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "24px Handjet";
+  ctx.textAlign = "center";
+
+  ctx.fillText("CANVAS", W / 2, H * 0.15);
+  ctx.fillText("WEB ANIMATIONS", W / 2, H * 0.55);
+
+  ctx.fillStyle = "#ffd966";
+  ctx.fillText("Tap repeatedly to compare", W / 2, H * 0.92);
+
+  ctx.restore();
+
+  // Canvas bamboo
+  const progress = ((now - testStartTime) % duration) / duration;
+  const x = W - progress * distance;
+
+  ctx.drawImage(
+    bambooImg,
+    x,
+    H * 0.2,
+    bambooWidth,
+    bambooHeight
+  );
+}
+
 function loop(now = performance.now()) {
   if (lastFrameTime) {
     const delta = now - lastFrameTime;
@@ -865,6 +947,13 @@ function loop(now = performance.now()) {
     return;
   }
 
+    // Temporary bamboo comparison mode
+  if (bambooTest) {
+    drawBambooTest(now);
+    requestAnimationFrame(loop);
+    return;
+  }
+  
   const W = gameWidth();
   const H = gameHeight();
 
