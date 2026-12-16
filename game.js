@@ -342,10 +342,12 @@ initBackground();
 const STEP_MS = 1000 / 60;
 let physicsTime = null;
 let pendingJump = null;
+let timeDebt = 0;
 
 document.addEventListener("visibilitychange", () => {
   physicsTime = null;
   pendingJump = null;
+  timeDebt = 0;
 });
 
 function doJump(at = performance.now()) {
@@ -359,6 +361,7 @@ function doJump(at = performance.now()) {
     started = true;
     spawnX = gameWidth() + OB_W + 40;
     physicsTime = null;
+    timeDebt = 0;
   }
 
   pendingJump = at;
@@ -400,6 +403,7 @@ function resetGame() {
   // Reset gameplay timing
   physicsTime = null;
   pendingJump = null;
+  timeDebt = 0;
 
   // Reset player
   player.y = 200;
@@ -683,10 +687,24 @@ function advanceGame(now, W, H) {
 
   physicsTime = now;
 
-  // Prevent excessive movement after long interruptions
-  const duration = elapsed > 150
-    ? STEP_MS
-    : Math.min(elapsed, 3 * STEP_MS);
+  // Smooth out temporary frame-time spikes
+  if (elapsed > 150) {
+    timeDebt = 0;
+  }
+
+  const rawTime = elapsed > 150 ? STEP_MS : elapsed;
+
+  const availableTime = rawTime + timeDebt;
+
+  const duration = Math.min(
+    availableTime,
+    STEP_MS * 1.25
+  );
+
+  timeDebt = Math.min(
+    availableTime - duration,
+    STEP_MS * 3
+  );
 
   let cursor = now - duration;
 
