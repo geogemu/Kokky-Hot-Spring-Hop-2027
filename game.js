@@ -367,12 +367,14 @@ window.addEventListener("keydown", e => {
   if (e.code === "Space") doJump();
 });
 
-// Unified input for mobile and desktop
+// TEMPORARY TOUCH DIAGNOSTIC
 canvas.addEventListener("pointerdown", e => {
   if (!e.isPrimary) return;
   if (e.button !== 0) return;
 
-  doJump();
+  if (!started || gameOver) {
+    doJump();
+  }
 }, { passive: true });
 
 /* =====================================================
