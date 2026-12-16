@@ -20,16 +20,25 @@ let DPR = 1;
 
 function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
-  DPR = 1;
+  const newDPR = Math.min(window.devicePixelRatio || 1, 2);
 
-  // internal resolution
-  canvas.width = Math.round(rect.width * DPR);
-  canvas.height = Math.round(rect.height * DPR);
+  const newWidth = Math.round(rect.width * newDPR);
+  const newHeight = Math.round(rect.height * newDPR);
 
-  // draw in CSS-pixel coordinates
+  // Skip unnecessary canvas resets
+  if (
+    canvas.width === newWidth &&
+    canvas.height === newHeight &&
+    DPR === newDPR
+  ) return;
+
+  DPR = newDPR;
+
+  canvas.width = newWidth;
+  canvas.height = newHeight;
+
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-  // resize-dependent visuals
   initBackground();
 }
 
