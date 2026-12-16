@@ -375,9 +375,9 @@ function applyJump() {
     life: 14
   });
 
-   // Temporarily disable hop squash
-squash = 1;
-squashSpeed = 0;
+  // Trigger hop squash
+  squash = 0.88;
+  squashSpeed = 0.04;
    
 }
 
