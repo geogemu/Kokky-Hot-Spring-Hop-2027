@@ -239,6 +239,9 @@ playBtn.addEventListener("click", () => {
   player.y = 200;
 
   overlay.classList.add("hidden");
+
+  // TEMPORARY AUTO-START
+  doJump();
 });
 
 
@@ -367,15 +370,6 @@ window.addEventListener("keydown", e => {
   if (e.code === "Space") doJump();
 });
 
-// TEMPORARY TOUCH DIAGNOSTIC
-canvas.addEventListener("pointerdown", e => {
-  if (!e.isPrimary) return;
-  if (e.button !== 0) return;
-
-  if (!started || gameOver) {
-    doJump();
-  }
-}, { passive: true });
 
 /* =====================================================
    HELPERS
