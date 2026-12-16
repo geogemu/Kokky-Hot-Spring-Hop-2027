@@ -673,7 +673,7 @@ let displayedWorst = 0;
 ===================================================== */
 
 function advanceGame(now, W, H) {
-  if (!started || gameOver) return;
+  if (!hasPlayer || gameOver) return;
 
   const elapsed = physicsTime === null
     ? STEP_MS
@@ -746,12 +746,14 @@ function stepGame(dt, W, H) {
   // Time-based bamboo movement
   const distance = SPEED * dt;
 
-  // Spawn obstacles
-  while (spawnX <= W + OB_W + 40) {
-    spawnObstacle();
-  }
+  // Spawn obstacles only after the first jump
+  if (started) {
+    while (spawnX <= W + OB_W + 40) {
+      spawnObstacle();
+    }
 
-  spawnX -= distance;
+    spawnX -= distance;
+  }
 
   // Player hitbox
   const left = player.x + 6;
