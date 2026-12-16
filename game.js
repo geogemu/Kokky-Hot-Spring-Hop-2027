@@ -20,7 +20,7 @@ let DPR = 1;
 
 function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = 1;
 
   // internal resolution
   canvas.width = Math.round(rect.width * DPR);
@@ -240,8 +240,6 @@ playBtn.addEventListener("click", () => {
 
   overlay.classList.add("hidden");
 
-  // TEMPORARY AUTO-START
-  doJump();
 });
 
 
@@ -370,6 +368,13 @@ window.addEventListener("keydown", e => {
   if (e.code === "Space") doJump();
 });
 
+// Unified mobile and desktop input
+canvas.addEventListener("pointerdown", e => {
+  if (!e.isPrimary) return;
+  if (e.button !== 0) return;
+
+  doJump();
+}, { passive: true });
 
 /* =====================================================
    HELPERS
@@ -734,16 +739,6 @@ if (!gameOver) {
   steamX -= 0.15;
   if (steamX <= -tileW) steamX += tileW;
 }
-
-    // TEMPORARY AUTO-JUMP TEST
-  if (
-    started &&
-    !gameOver &&
-    player.y > H * 0.5 &&
-    player.vy > 0
-  ) {
-    doJump();
-  }
   
   // ================= PHYSICS =================
   if (hasPlayer && !gameOver) {
