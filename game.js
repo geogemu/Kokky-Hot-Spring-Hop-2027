@@ -367,16 +367,13 @@ window.addEventListener("keydown", e => {
   if (e.code === "Space") doJump();
 });
 
-// Mouse click (desktop)
-canvas.addEventListener("mousedown", e => {
-  e.preventDefault();
-  doJump();
-});
+// Unified input for mobile and desktop
+canvas.addEventListener("pointerdown", e => {
+  if (!e.isPrimary) return;
+  if (e.button !== 0) return;
 
-canvas.addEventListener("touchstart", e => {
-  e.preventDefault();
   doJump();
-}, { passive: false });
+}, { passive: true });
 
 /* =====================================================
    HELPERS
