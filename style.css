@@ -2,7 +2,9 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  overflow: hidden; /* NO SCROLL */
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
@@ -17,12 +19,18 @@ body {
 #game {
   display: block;
   width: 100%;
-  max-width: 480px;     /* desktop cap */
-  aspect-ratio: 2 / 3;  /* portrait game */
-  touch-action: manipulation;
+  max-width: 480px;
+  aspect-ratio: 2 / 3;
   position: relative;
-  z-index: 1; 
+  z-index: 1;
   flex-shrink: 0;
+
+  /* Mobile touch optimization */
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* =====================
@@ -231,4 +239,9 @@ body {
 .teamBtn.dev {
   background: #6141ac;
   color: #ffffff;
+}
+
+#topBar,
+#scoreRow {
+  box-sizing: border-box;
 }
