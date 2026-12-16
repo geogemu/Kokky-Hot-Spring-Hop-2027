@@ -739,6 +739,16 @@ if (!gameOver) {
   if (steamX <= -tileW) steamX += tileW;
 }
 
+    // TEMPORARY AUTO-JUMP TEST
+  if (
+    started &&
+    !gameOver &&
+    player.y > H * 0.5 &&
+    player.vy > 0
+  ) {
+    doJump();
+  }
+  
   // ================= PHYSICS =================
   if (hasPlayer && !gameOver) {
     player.vy += GRAVITY;
